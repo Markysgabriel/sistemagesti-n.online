@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mira el video</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#6366F1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;800&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    /* Paleta índigo / azul-violeta (os nomes "marinho/ouro" foram mantidos só para não mexer no resto do código) */
+    --marinho:#14163A; --marinho-esc:#080A1A; --marinho-fundo:#0C0E24;
+    --ouro:#6366F1; --ouro-claro:#A5B4FC; --ouro-escuro:#4338CA; --ouro-meio:#818CF8;
+    --creme:#F2F3FB; --cinza:#9498C4; --linha:rgba(99,102,241,.32);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:Geist,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+       font-size:18px;line-height:1.6;color:var(--creme);background:var(--marinho-esc);overflow-x:hidden;
+       min-height:100vh;display:flex;flex-direction:column;
+       -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+
+  /* ===== Faixa do topo (copy na head) ===== */
+  .faixa{position:relative;z-index:2;color:#fff;text-shadow:0 1px 2px rgba(20,16,80,.35);
+         background:linear-gradient(90deg,var(--ouro-escuro) 0%,var(--ouro) 22%,var(--ouro-meio) 50%,var(--ouro) 78%,var(--ouro-escuro) 100%);
+         box-shadow:0 1px 0 rgba(255,255,255,.25) inset, 0 8px 30px rgba(99,102,241,.18)}
+  .faixa-in{max-width:1040px;margin:0 auto;min-height:54px;padding:10px 16px;
+            display:flex;align-items:center;justify-content:center;gap:14px}
+  .faixa .marca-mini{display:none;align-items:center;gap:8px;font-weight:600;font-size:14.5px;white-space:nowrap}
+  .faixa .sep{display:none;width:1px;height:16px;background:rgba(8,10,26,.35)}
+  .faixa .msg{font-size:14px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;text-align:center;line-height:1.35}
+  .faixa .msg b{font-weight:800;background:rgba(255,255,255,.18);padding:1px 6px;border-radius:4px;white-space:nowrap}
+  /* seta balançando para baixo, apontando para o vídeo (fica no selo, na cor do antigo ponto) */
+  .selo .seta{flex:none;width:13px;height:13px;display:inline-block;color:var(--ouro);
+         filter:drop-shadow(0 0 6px var(--ouro));animation:seta 1.4s ease-in-out infinite}
+  @keyframes seta{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+
+  /* ===== Fundo: profundidade, brilho e grade fina ===== */
+  .hero{position:relative;flex:1;overflow:hidden;isolation:isolate;
+        background:
+          radial-gradient(1100px 600px at 50% -160px, rgba(99,102,241,.20), transparent 65%),
+          radial-gradient(900px 700px at 50% 62%, rgba(52,46,130,.55), transparent 70%),
+          linear-gradient(180deg,#1A1B45 0%, var(--marinho) 38%, var(--marinho-fundo) 100%)}
+  /* grade fina com desvanecimento */
+  .hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+        background-image:
+          linear-gradient(rgba(165,180,252,.07) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(165,180,252,.07) 1px, transparent 1px);
+        background-size:48px 48px;background-position:center top;
+        -webkit-mask-image:radial-gradient(ellipse 70% 55% at 50% 18%, #000 0%, transparent 75%);
+                mask-image:radial-gradient(ellipse 70% 55% at 50% 18%, #000 0%, transparent 75%)}
+  /* feixes de luz diagonais bem suaves */
+  .hero::after{content:"";position:absolute;inset:-20% -10% auto -10%;height:120%;z-index:-1;pointer-events:none;opacity:.55;
+        background:
+          linear-gradient(115deg, transparent 38%, rgba(165,180,252,.07) 44%, transparent 50%),
+          linear-gradient(245deg, transparent 38%, rgba(165,180,252,.06) 44%, transparent 50%)}
+  /* textura de grão (deixa o fundo "caro", sem imagem externa) */
+  /* aurora: dois brilhos suaves que flutuam devagar atrás do conteúdo */
+  .aurora{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+  .aurora i{position:absolute;border-radius:50%;filter:blur(70px);will-change:transform}
+  .aurora i:nth-child(1){width:520px;height:520px;left:-140px;top:8%;background:rgba(99,102,241,.10);animation:flutua1 28s ease-in-out infinite alternate}
+  .aurora i:nth-child(2){width:600px;height:600px;right:-180px;top:28%;background:rgba(139,92,246,.14);animation:flutua2 34s ease-in-out infinite alternate}
+  @keyframes flutua1{to{transform:translate(120px,60px) scale(1.12)}}
+  @keyframes flutua2{to{transform:translate(-110px,-70px) scale(.92)}}
+  .grao{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.06;mix-blend-mode:overlay;
+        background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+  .wrap{position:relative;max-width:940px;margin:0 auto;padding:40px 16px 64px;text-align:center}
+
+  /* Marca */
+  .marca{display:inline-flex;align-items:center;gap:12px;margin-bottom:24px}
+  .marca .icone{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;
+        background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
+        border:1px solid rgba(165,180,252,.25);box-shadow:0 8px 24px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.08)}
+  .marca .nome{font-size:24px;font-weight:600;letter-spacing:-.015em;line-height:1}
+  .marca .nome b{font-weight:600;background:linear-gradient(180deg,var(--ouro-claro),var(--ouro));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .marca small{display:block;font-size:10.5px;font-weight:500;letter-spacing:.3em;color:var(--cinza);text-transform:uppercase;margin-bottom:5px;text-align:left}
+
+  /* Frase acima do selo */
+  .sobre{font-size:11px;font-weight:500;letter-spacing:.32em;text-transform:uppercase;color:var(--cinza);margin-bottom:12px}
+
+  /* Selo (pílula de vidro com ponto dourado) */
+  .selo{display:inline-flex;align-items:center;gap:9px;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+        color:var(--ouro-claro);padding:7px 14px 7px 12px;margin-bottom:22px;border-radius:999px;
+        background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015));
+        border:1px solid rgba(165,180,252,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+        -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .selo i{flex:none;width:6px;height:6px;border-radius:50%;background:var(--ouro);box-shadow:0 0 0 3px rgba(99,102,241,.18), 0 0 12px var(--ouro)}
+
+  /* Headline */
+  h1{font-size:34px;line-height:1.08;font-weight:600;letter-spacing:-.04em;max-width:800px;margin:0 auto 18px;
+     text-wrap:balance;text-shadow:0 2px 30px rgba(8,10,26,.35)}
+  h1 .ouro{background:linear-gradient(180deg,var(--ouro-claro) 0%,var(--ouro) 55%,var(--ouro-escuro) 100%);
+           -webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+  .sub{color:var(--cinza);font-size:17px;line-height:1.6;max-width:600px;margin:0 auto 36px;text-wrap:pretty}
+
+  /* ===== Vídeo com moldura dourada em degradê e brilho ===== */
+  .palco{position:relative;max-width:880px;margin:0 auto}
+  .palco{isolation:isolate}
+  .palco::before{content:"";position:absolute;left:-4%;right:-4%;top:6%;bottom:-10%;z-index:-1;border-radius:50%;
+        background:radial-gradient(closest-side, rgba(99,102,241,.42), rgba(99,102,241,.12) 60%, transparent);filter:blur(36px)}
+  .player{position:relative;width:100%;border-radius:14px;padding:1px;
+          background:linear-gradient(160deg, rgba(165,180,252,.75), rgba(99,102,241,.18) 35%, rgba(99,102,241,.08) 60%, rgba(165,180,252,.55));
+          box-shadow:0 40px 80px -20px rgba(6,7,20,.75), 0 0 0 6px rgba(99,102,241,.05)}
+  .player-in{border-radius:13px;overflow:hidden;background:#0E1030}
+  .video-provisorio{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;
+        background:radial-gradient(ellipse at center, #171944 0%, #0E1030 70%)}
+
+  /* ===== Faixa animada (esteira) — largura total da tela ===== */
+  .aviso-video{margin:22px auto 0;max-width:880px;padding:0 8px;text-align:center;color:var(--creme);
+         font-size:14px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;line-height:1.5}
+  .aviso-video b{font-weight:800;color:var(--ouro-claro)}
+  /* celular: uma linha só, a letra encolhe junto com a largura da tela */
+  @media (max-width:767px){.aviso-video{white-space:nowrap;padding:0;letter-spacing:.02em;font-size:min(2.95vw,16px)}}
+  @media (min-width:768px){.aviso-video{font-size:16px;margin-top:26px}}
+  .esteira{position:relative;width:100vw;margin:26px 0 0 calc(50% - 50vw);overflow:hidden;
+           background:transparent;border-top:1px solid rgba(148,152,196,.07);border-bottom:1px solid rgba(148,152,196,.07);
+           -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
+                   mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+  .esteira-trilho{display:flex;width:max-content;animation:esteira 70s linear infinite}
+  .esteira:hover .esteira-trilho{animation-play-state:paused}
+  .esteira-lista{display:flex;list-style:none;flex:none}
+  .esteira-lista li{display:flex;align-items:center;white-space:nowrap;padding:11px 0;
+           font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+           font-size:11.5px;font-weight:400;letter-spacing:.16em;text-transform:uppercase;color:rgba(148,152,196,.55)}
+  .esteira-lista li{margin-right:44px}
+  .esteira-lista li svg{width:15px;height:15px;margin-right:9px;flex:none;color:var(--ouro);opacity:.5}
+  @keyframes esteira{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  /* ===== Botão: escondido até o pitch ===== */
+  .oferta{display:none;margin-top:36px;animation:surge .6s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes surge{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .btn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;max-width:540px;min-height:66px;
+       margin:0 auto;padding:16px 30px;border-radius:999px;color:#fff;text-shadow:0 1px 2px rgba(20,16,80,.35);
+       background:linear-gradient(180deg,var(--ouro-meio) 0%,var(--ouro) 48%,var(--ouro-escuro) 100%);
+       font-size:16px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;line-height:1.25;
+       box-shadow:inset 0 1px 0 rgba(255,255,255,.55), inset 0 -2px 0 rgba(0,0,0,.12),
+                  0 0 0 6px rgba(99,102,241,.10), 0 18px 40px -8px rgba(99,102,241,.45);
+       transition:transform .2s, box-shadow .2s}
+  .btn::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;transform:skewX(-20deg);
+       background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:brilho 3.6s ease-in-out infinite}
+  @keyframes brilho{0%,55%{left:-40%}100%{left:130%}}
+  .btn:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.55), inset 0 -2px 0 rgba(0,0,0,.12),
+                  0 0 0 8px rgba(99,102,241,.14), 0 24px 48px -8px rgba(99,102,241,.55)}
+  .btn svg{flex:none;position:relative;z-index:1}
+  .garantias{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 0;margin-top:48px;font-size:13.5px;color:var(--cinza)}
+  .garantias span{display:inline-flex;align-items:center;gap:6px;padding:0 12px}
+  .garantias span + span{border-left:1px solid rgba(148,152,196,.22)}
+
+  .marcador{background:#3a2a00;color:#ffd666;border:1px dashed #ffd666;border-radius:8px;padding:2px 8px;font-size:14px;letter-spacing:0;text-transform:none;font-weight:600;-webkit-text-fill-color:#ffd666}
+
+  /* ===== Rodapé ===== */
+  footer{position:relative;background:var(--marinho-esc);color:rgba(148,152,196,.45);font-size:11.5px;line-height:1.6}
+  footer::before{content:"";position:absolute;top:0;left:10%;right:10%;height:1px;
+        background:linear-gradient(90deg,transparent,rgba(99,102,241,.45),transparent)}
+  .rod{max-width:900px;margin:0 auto;padding:40px 16px 44px;text-align:center}
+  .rod nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin:8px 0 12px}
+  .rod a{color:rgba(148,152,196,.45);text-decoration:none;transition:color .15s}
+  .rod a:hover{color:var(--cinza)}
+  .rod .aviso{max-width:680px;margin:0 auto;font-size:12.5px;opacity:.8}
+
+  @media (max-width:767px){
+    .wrap{padding-top:26px}
+    .marca{margin-bottom:16px}
+    .selo{font-size:min(10px,2.75vw);letter-spacing:.06em;white-space:nowrap;padding:6px 12px 6px 10px;margin-bottom:16px;gap:7px}
+    .selo .seta{width:min(13px,3.4vw);height:min(13px,3.4vw)}
+    h1{font-size:31px;margin-bottom:12px}
+    .sub{font-size:16px;margin-bottom:24px}
+    .garantias span + span{border-left:0}
+  }
+  @media (min-width:768px){
+    .faixa .marca-mini,.faixa .sep{display:inline-flex}
+    .faixa .msg{font-size:15.5px}
+    .faixa-in{min-height:58px}
+    .selo{font-size:12px;letter-spacing:.16em}
+    .wrap{padding:36px 24px 88px}
+    .marca{margin-bottom:18px}
+    .selo{margin-bottom:18px}
+    h1{font-size:46px;max-width:900px;margin-bottom:14px}
+    .sub{font-size:18px;margin-bottom:30px}
+    .btn{font-size:17px;min-height:70px}
+  }
+  /* celular: cada texto em UMA linha; a letra encolhe junto com a largura da tela (vw), com tamanho máximo para tablets */
+  @media (max-width:767px){
+    .faixa-in{padding:10px 12px;gap:8px}
+    .faixa .msg{white-space:nowrap;font-size:min(3vw,15.5px);letter-spacing:.03em}
+    .faixa .msg b{padding:1px 4px}
+    .btn{padding:16px min(4.8vw,30px);gap:min(2vw,12px);font-size:min(4.5vw,17px);letter-spacing:.04em;white-space:nowrap}
+    .garantias{flex-wrap:nowrap;white-space:nowrap;font-size:min(2.68vw,13.5px)}
+    .garantias span{padding:0 min(1.2vw,12px);gap:min(1vw,6px)}
+    .garantias span + span{border-left:1px solid rgba(148,152,196,.22)}
+    .garantias svg{width:min(3.4vw,14px);height:min(3.4vw,14px)}
+    .rod nav{flex-wrap:nowrap;white-space:nowrap;gap:0 min(3.2vw,18px)}
+    .rod nav a{font-size:min(2.8vw,11.5px)}
+    .rod p{font-size:min(2.8vw,11.5px)}
+    .btn svg{width:min(4.5vw,18px);height:min(4.5vw,18px)}
+  }
+  @media (prefers-reduced-motion:reduce){.btn,.btn::after,.oferta,.esteira-trilho,.aurora i,.selo .seta{animation:none;transition:none}}
+</style>
+
+<!-- ===== VTURB ===== -->
+<script>!function(i,n){i._plt=i._plt||(n&&n.timeOrigin?n.timeOrigin+n.now():Date.now())}(window,performance);</script>
+<link rel="preload" href="https://scripts.converteai.net/65a97d04-267f-4db0-bd48-8bee7254651b/ab-test/6b32b5e941d107d2441dbac8/player.js" as="script">
+<link rel="preload" href="https://scripts.converteai.net/lib/js/smartplayer-wc/v4/smartplayer.js" as="script">
+<link rel="dns-prefetch" href="https://cdn.converteai.net">
+<link rel="dns-prefetch" href="https://scripts.converteai.net">
+<link rel="dns-prefetch" href="https://images.converteai.net">
+<link rel="dns-prefetch" href="https://m3u8.vturb.net">
+<link rel="dns-prefetch" href="https://license.vturb.com">
+<!-- ===== VTURB ===== -->
+
+ <!-- Meta Pixel Code -->
+    <script>
+      !function(f,b,e,v,n,t,s)
+      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+      n.queue=[];t=b.createElement(e);t.async=!0;
+      t.src=v;s=b.getElementsByTagName(e)[0];
+      s.parentNode.insertBefore(t,s)}(window, document,'script',
+      'https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init', '3084995735184074');
+      fbq('track', 'PageView');
+    </script>
+    <noscript><img height="1" width="1" style="display:none"
+      src="https://www.facebook.com/tr?id=3084995735184074&ev=PageView&noscript=1"
+    /></noscript>
+    <!-- End Meta Pixel Code -->
+
+    <!-- UTMIFY -->    
+<script
+  src="https://cdn.utmify.com.br/scripts/utms/latest.js"
+  data-utmify-prevent-xcod-sck
+  data-utmify-prevent-subids
+  async
+  defer
+></script>
+<!-- UTMIFY -->
+
+
+</head>
+
+
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-crm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14c3 0 5 1.8 5 4.5"/></symbol>
+  <symbol id="i-proj" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/><path d="M5.5 8h1.5M11.5 8h1.5M11.5 11h1.5M17.5 8h1.5"/></symbol>
+  <symbol id="i-fin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-.9-1.6-1.4-2.8-1.4-1.6 0-2.8.9-2.8 2.1 0 2.9 5.6 1.6 5.6 4.3 0 1.2-1.2 2.1-2.8 2.1-1.3 0-2.4-.6-2.9-1.5M12 6.3v1.5M12 16.7v1.4"/></symbol>
+  <symbol id="i-vend" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
+  <symbol id="i-mkt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4h3l6 4V6L6 10H3z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a7.5 7.5 0 010 11"/></symbol>
+  <symbol id="i-tec" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path d="M6 10h3l1.5-3 3 6 1.5-3h3"/></symbol>
+  <symbol id="i-edu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9L12 4.5 21.5 9 12 13.5 2.5 9z"/><path d="M6.5 11v4.5c0 1.4 2.5 2.8 5.5 2.8s5.5-1.4 5.5-2.8V11"/><path d="M21.5 9v5"/></symbol>
+  <symbol id="i-ata" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21M8.5 21h7"/></symbol>
+</svg>
+
+
+<!-- ===== COPY NA HEAD ===== -->
+<div class="faixa">
+  <div class="faixa-in">
+    <span class="msg">
+     ¡Esta página se cierra HOY <b id="data-oferta"></b>
+    </span>
+  </div>
+</div>
+
+<script>
+  function atualizarData() {
+    const hoje = new Date();
+
+    const data = hoje.toLocaleDateString('es-MX', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    });
+
+    document.getElementById('data-oferta').textContent = data;
+  }
+
+  atualizarData();
+</script>
+
+
+<main class="hero">
+  <div class="aurora" aria-hidden="true"><i></i><i></i></div>
+  <div class="grao"></div>
+  <div class="wrap">
+
+
+    <p class="sobre">8 sistemas de gestión</p>
+    <div><span class="selo"><svg class="seta" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M5 12l7 7 7-7"/></svg>Sin mensualidad. Sin cobro por usuario.</span></div>
+
+    <!-- HEADLINE + SUBHEADLINE: o dono coloca depois. Para ativar, tire os comentários e troque o texto.
+    <h1>{{HEADLINE}} <span class="ouro">{{PARTE_EM_DOURADO}}</span></h1>
+    <p class="sub">{{SUBHEADLINE}}</p>
+    -->
+
+    <!-- ===== PLAYER VTURB: VSL ===== -->
+    <div class="palco">
+      <div class="player"><div class="player-in">
+       <vturb-smartplayer id="ab-6b32b5e941d107d2441dbac8" style="display: block; margin: 0 auto; width: 100%; "></vturb-smartplayer> <script type="text/javascript"> var s=document.createElement("script"); s.src="https://scripts.converteai.net/65a97d04-267f-4db0-bd48-8bee7254651b/ab-test/6b32b5e941d107d2441dbac8/player.js", s.async=!0,document.head.appendChild(s); </script>
+      </div></div>
+    </div>
+
+    <!-- Frase abaixo da VSL (texto do dono, traduzido para espanhol — conferir) -->
+    <p class="aviso-video">Mira hasta el final para acceder a los <b>8 sistemas</b></p>
+
+    <!-- ===== FAIXA ANIMADA: os 8 sistemas de gestão (textos do roteiro aprovado) ===== -->
+    <div class="esteira" aria-label="Los 8 sistemas de gestión">
+      <div class="esteira-trilho">
+        <ul class="esteira-lista">
+          <li><svg aria-hidden="true"><use href="#i-crm"/></svg>CRM</li><li><svg aria-hidden="true"><use href="#i-proj"/></svg>Gestor de proyectos</li><li><svg aria-hidden="true"><use href="#i-fin"/></svg>Finanzas</li><li><svg aria-hidden="true"><use href="#i-vend"/></svg>Rastreador de ventas</li><li><svg aria-hidden="true"><use href="#i-mkt"/></svg>Central de marketing</li><li><svg aria-hidden="true"><use href="#i-tec"/></svg>Sistema de tecnología</li><li><svg aria-hidden="true"><use href="#i-edu"/></svg>Sistema educativo</li><li><svg aria-hidden="true"><use href="#i-ata"/></svg>Acta inteligente</li>
+          <li><svg aria-hidden="true"><use href="#i-crm"/></svg>CRM</li><li><svg aria-hidden="true"><use href="#i-proj"/></svg>Gestor de proyectos</li><li><svg aria-hidden="true"><use href="#i-fin"/></svg>Finanzas</li><li><svg aria-hidden="true"><use href="#i-vend"/></svg>Rastreador de ventas</li><li><svg aria-hidden="true"><use href="#i-mkt"/></svg>Central de marketing</li><li><svg aria-hidden="true"><use href="#i-tec"/></svg>Sistema de tecnología</li><li><svg aria-hidden="true"><use href="#i-edu"/></svg>Sistema educativo</li><li><svg aria-hidden="true"><use href="#i-ata"/></svg>Acta inteligente</li>
+        </ul>
+        <ul class="esteira-lista" aria-hidden="true">
+          <li><svg aria-hidden="true"><use href="#i-crm"/></svg>CRM</li><li><svg aria-hidden="true"><use href="#i-proj"/></svg>Gestor de proyectos</li><li><svg aria-hidden="true"><use href="#i-fin"/></svg>Finanzas</li><li><svg aria-hidden="true"><use href="#i-vend"/></svg>Rastreador de ventas</li><li><svg aria-hidden="true"><use href="#i-mkt"/></svg>Central de marketing</li><li><svg aria-hidden="true"><use href="#i-tec"/></svg>Sistema de tecnología</li><li><svg aria-hidden="true"><use href="#i-edu"/></svg>Sistema educativo</li><li><svg aria-hidden="true"><use href="#i-ata"/></svg>Acta inteligente</li>
+          <li><svg aria-hidden="true"><use href="#i-crm"/></svg>CRM</li><li><svg aria-hidden="true"><use href="#i-proj"/></svg>Gestor de proyectos</li><li><svg aria-hidden="true"><use href="#i-fin"/></svg>Finanzas</li><li><svg aria-hidden="true"><use href="#i-vend"/></svg>Rastreador de ventas</li><li><svg aria-hidden="true"><use href="#i-mkt"/></svg>Central de marketing</li><li><svg aria-hidden="true"><use href="#i-tec"/></svg>Sistema de tecnología</li><li><svg aria-hidden="true"><use href="#i-edu"/></svg>Sistema educativo</li><li><svg aria-hidden="true"><use href="#i-ata"/></svg>Acta inteligente</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ===== BOTÃO (aparece no pitch) =====
+         Nasce escondido (display:none). O VTurb mostra pelo ID "oferta" no minuto configurado no painel. -->
+    <div class="oferta" id="oferta">
+      <a class="btn cta-checkout" href="{{CHECKOUT_URL}}">
+        <span style="position:relative;z-index:1">Quiero mi sistema hoy</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+      <div class="garantias">
+        <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6366F1" stroke-width="2" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Garantía de 30 días</span>
+        <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6366F1" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>Pago seguro</span>
+        <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6366F1" stroke-width="2.2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Pago único</span>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  <div class="rod">
+    <p>© 2026 Todos los derechos reservados</p>
+    <nav>
+      <a href="#">Términos de uso</a>
+      <a href="#">Privacidad</a>
+      <a href="#">Aviso de resultados</a>
+      <a href="#">Contacto</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  // ===== 1. Repasse de UTMs e parâmetros para o link de compra =====
+  (function () {
+    var params = window.location.search.replace(/^\?/, '');
+    if (!params) return;
+    document.querySelectorAll('a.cta-checkout, a.repassar-utm').forEach(function (a) {
+      var href = a.getAttribute('href');
+      if (!href || href.indexOf('{{') === 0) return;
+      a.setAttribute('href', href + (href.indexOf('?') >= 0 ? '&' : '?') + params);
+    });
+  })();
+
+  // ===== 2. Evento InitiateCheckout no clique do botão =====
+  document.querySelectorAll('a.cta-checkout').forEach(function (a) {
+    a.addEventListener('click', function () {
+      if (window.fbq) fbq('track', 'InitiateCheckout');
+    });
+  });
+
+  // ===== 3. BOTÃO NO PITCH: quem mostra é o VTurb =====
+  // No VTurb: Botão de ação > Mostrar conteúdo oculto > ID: oferta > Início: minuto do pitch.
+  // Não colocar outro relógio aqui, senão o botão aparece antes da hora.
+</script>
+</body>
+</html>
